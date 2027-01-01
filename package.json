@@ -8,9 +8,9 @@
     "apply:config": "node scripts/apply-config.mjs",
     "verify": "node scripts/verify.mjs && node scripts/smoke-bridge.mjs",
     "smoke": "node scripts/smoke-bridge.mjs",
-    "sync": "node scripts/apply-config.mjs && npx cap sync android",
-    "copy": "npx cap copy android",
-    "open": "npx cap open android",
+    "sync": "node scripts/apply-config.mjs && node scripts/cap.mjs sync android",
+    "copy": "node scripts/cap.mjs copy android",
+    "open": "node scripts/cap.mjs open android",
     "build:aab": "cd android && ./gradlew bundleRelease",
     "build:apk": "cd android && ./gradlew assembleDebug"
   },
