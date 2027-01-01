@@ -1,0 +1,11 @@
+{
+  "appId": "com.aiinvestment.stardefender",
+  "appName": "스타 디펜더: 레트로",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
