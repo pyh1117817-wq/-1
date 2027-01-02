@@ -13,12 +13,12 @@
   <script src="./vendor/admob-plugin.js"></script>
   <script src="./vendor/native-purchases-plugin.js"></script>
   <script src="./native/native-bridge.js"></script>
-  <script type="module" crossorigin src="./assets/index-DEOS_CFN.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-fMNUsUpB.css">
+  <script type="module" crossorigin src="./assets/index-BgqiQ9yk.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Be8u-2_F.css">
 </head>
 <body>
 <div class="wrap">
-  <div class="hud">
+  <header class="hud" id="hudBar">
     <div class="hud-left">
       <span class="score" id="scoreEl">0</span>
       <span class="wave" id="waveEl">WAVE 1</span>
@@ -29,10 +29,12 @@
         <button type="button" class="lang-opt" data-lang="ko">KO</button>
         <button type="button" class="lang-opt" data-lang="en">EN</button>
       </div>
-      <button class="sound-btn bgm-btn" id="bgmBtn" aria-label="배경음악 끄기" aria-pressed="true">🎵</button>
-      <button class="sound-btn" id="soundBtn" aria-label="소리 끄기">🔊</button>
+      <button type="button" class="icon-btn pause-btn" id="pauseBtn" aria-label="일시정지 · 설정" title="일시정지 · 설정">⏸</button>
+      <button type="button" class="icon-btn bgm-btn" id="bgmBtn" aria-label="배경음악 끄기" aria-pressed="true" title="배경음악">🎵</button>
+      <button type="button" class="icon-btn sound-btn" id="soundBtn" aria-label="소리 끄기" title="효과음">🔊</button>
     </div>
-  </div>
+    <span class="speed-chip" id="speedChip" hidden>⚡ ×1.0</span>
+  </header>
   <canvas id="game"></canvas>
 
   <div class="dock" id="controlDock">
@@ -46,27 +48,47 @@
     </button>
   </div>
 
-  <div class="overlay" id="startModal">
-    <div class="modal">
-      <div class="lang-switch lang-switch--modal" data-lang-switch role="group" aria-label="Language">
-        <button type="button" class="lang-opt" data-lang="ko">KO</button>
-        <button type="button" class="lang-opt" data-lang="en">EN</button>
+  <!-- ── 시작 화면 (v1.1 네온 아케이드 대시보드) ─────────────────────── -->
+  <div class="overlay overlay--start" id="startModal">
+    <div class="modal start-modal" role="dialog" aria-modal="true">
+      <div class="start-top">
+        <span class="arcade-tag"><i class="dot"></i>ARCADE · ORIGINAL</span>
+        <div class="lang-switch lang-switch--modal" data-lang-switch role="group" aria-label="Language">
+          <button type="button" class="lang-opt" data-lang="ko">KO</button>
+          <button type="button" class="lang-opt" data-lang="en">EN</button>
+        </div>
       </div>
-      <span class="m-badge" data-i18n="start.badge">100% 오리지널 슈팅</span>
-      <h1 class="m-title" data-i18n="start.title">스타 디펜더: 레트로</h1>
-      <p class="m-sub" style="margin-bottom:12px;" data-i18n="start.sub">비행기를 고르고 좌우로 드래그해서 싸우세요!</p>
-      <div class="ship-grid" id="shipGrid"></div>
-      <div class="premium-head">
-        <span class="premium-head-lock" aria-hidden="true">🔒</span>
-        <span class="premium-head-txt" data-i18n="premium.section">프리미엄 히든 기체</span>
-        <span class="premium-head-tag">PREMIUM</span>
+      <div class="hero">
+        <span class="hero-kicker m-badge" data-i18n="start.badge">100% 오리지널 슈팅</span>
+        <h1 class="m-title hero-title" data-i18n="start.title">스타 디펜더: 레트로</h1>
+        <p class="m-sub hero-sub" data-i18n="start.sub">비행기를 고르고 좌우로 드래그해서 싸우세요!</p>
       </div>
-      <div class="ship-grid ship-grid--premium" id="premiumGrid"></div>
-      <div class="premium-note" data-i18n="premium.note">웹 미리보기 · Google Play 출시 시 인앱 결제 해금</div>
-      <div class="ship-desc" id="shipDesc"></div>
-      <button class="btn btn-primary" id="startBtn" data-i18n="start.startBtn">🚀 출격하기</button>
-      <button class="btn btn-sub" id="openRankBtn" style="margin-top:4px;" data-i18n="start.rankBtn">🏆 랭킹 Top 1000</button>
-      <div id="bestLine" style="font-size:12px;color:#94A3B8;margin-top:8px;"><span data-i18n="start.best">최고 기록:</span> <span id="bestEl">0</span><span data-i18n="start.scoreUnit">점</span></div>
+      <section class="deck deck-fleet" aria-labelledby="fleetLabel">
+        <div class="deck-head">
+          <span class="deck-title" id="fleetLabel" data-i18n="start.fleet">기체 선택</span>
+          <span class="deck-line"></span>
+          <span class="deck-meta" data-i18n="start.fleetMeta">5 FIGHTERS</span>
+        </div>
+        <div class="ship-grid" id="shipGrid"></div>
+        <div class="ship-desc" id="shipDesc"></div>
+      </section>
+      <section class="deck deck-vault" aria-labelledby="vaultLabel">
+        <div class="premium-head">
+          <span class="premium-head-lock" aria-hidden="true">🔒</span>
+          <span class="premium-head-txt" id="vaultLabel" data-i18n="premium.section">프리미엄 히든 기체 3대</span>
+          <span class="premium-head-tag">PREMIUM</span>
+        </div>
+        <div class="ship-grid ship-grid--premium" id="premiumGrid"></div>
+        <div class="premium-note" data-i18n="premium.note">웹 미리보기 · Google Play 출시 시 인앱 결제 해금</div>
+      </section>
+      <div class="action-deck">
+        <button class="btn btn-primary btn-launch" id="startBtn" data-i18n="start.startBtn">🚀 출격하기</button>
+        <div class="action-row">
+          <button class="btn btn-glass" id="openRankBtn" data-i18n="start.rankBtn">🏆 랭킹 Top 1000</button>
+          <button class="btn btn-glass btn-settings" id="openSettingsBtn" data-i18n="start.settingsBtn">⚙️ 설정</button>
+        </div>
+      </div>
+      <div id="bestLine" class="best-line"><span data-i18n="start.best">최고 기록:</span> <span id="bestEl">0</span><span data-i18n="start.scoreUnit">점</span></div>
     </div>
   </div>
 
@@ -80,23 +102,23 @@
       <div class="the-end-sub" id="nationalRankTitle" data-i18n="over.nationalRank">전국 랭킹</div>
       <div class="over-rank-badge tier-base" id="overRankBadge">#—</div>
       <div class="over-score-line" id="overScore">0점</div>
-      <div class="over-world-line" id="overWorldRank" style="font-size:12px;font-weight:800;color:#7DD3FC;margin:-8px 0 10px;min-height:14px;"></div>
+      <div class="over-world-line" id="overWorldRank"></div>
       <div class="nick-row" id="nickRow">
         <select class="country-select" id="countrySelect" aria-label="국가 선택" data-i18n-aria="over.countryAria"></select>
         <input class="nick-input" id="nickInput" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="이니셜 (한글/영문 6자)" data-i18n-placeholder="over.nickPlaceholder">
-        <button class="btn btn-sub" id="saveRankBtn" style="width:auto;padding:0 14px;min-height:44px;background:#0284C7;color:#fff;" data-i18n="over.submit">등록</button>
+        <button class="btn btn-cyan" id="saveRankBtn" data-i18n="over.submit">등록</button>
       </div>
-      <div id="rankFeedback" style="font-size:12px;color:#FACC15;font-weight:700;margin-bottom:10px;min-height:16px;"></div>
+      <div id="rankFeedback" class="rank-feedback"></div>
       <button class="btn btn-primary" id="reviveBtn" data-i18n="over.reviveAd">📺 광고 보고 이어하기</button>
-      <button class="btn btn-sub" id="overRankBtn" style="margin-bottom:8px;" data-i18n="over.rankBtn">🏆 랭킹 Top 1000 보기</button>
+      <button class="btn btn-sub" id="overRankBtn" data-i18n="over.rankBtn">🏆 랭킹 Top 1000 보기</button>
       <button class="btn btn-sub" id="retryBtn" data-i18n="over.retryBtn">🔄 처음부터 다시</button>
     </div>
   </div>
 
   <div class="overlay hide" id="rankModal">
-    <div class="modal" style="max-width:390px;">
+    <div class="modal rank-modal">
       <span class="m-badge" data-i18n="rank.badge">실시간 랭킹</span>
-      <h2 class="m-title" style="font-size:19px;margin-bottom:8px;" data-i18n="rank.title">🏆 랭킹 Top 1000</h2>
+      <h2 class="m-title rank-title" data-i18n="rank.title">🏆 랭킹 Top 1000</h2>
       <div class="rank-tabs" id="rankTabs" role="tablist">
         <button type="button" class="rank-tab active" data-rank-tab="national" role="tab" aria-selected="true" data-i18n="rank.tabNational">전국 랭킹</button>
         <button type="button" class="rank-tab" data-rank-tab="world" role="tab" aria-selected="false" data-i18n="rank.tabWorld">월드 랭킹</button>
@@ -116,7 +138,7 @@
         <span class="premium-mystery" id="premiumMystery" aria-hidden="true">???</span>
       </div>
       <div class="premium-special" id="premiumSpecial"></div>
-      <p class="m-sub" id="premiumDesc" style="margin-bottom:8px;"></p>
+      <p class="m-sub" id="premiumDesc"></p>
       <p class="premium-note" data-i18n="premium.note">웹 미리보기 · Google Play 출시 시 인앱 결제 해금</p>
       <button class="btn btn-primary" id="premiumTrialBtn" data-i18n="premium.trial">📺 광고 보고 1판 체험</button>
       <div class="premium-price" id="premiumPrice">
@@ -134,9 +156,90 @@
   <div class="overlay hide" id="adModal">
     <div class="modal">
       <span class="m-badge" data-i18n="ad.badge">리워드 광고 체험</span>
-      <h3 class="m-title" style="font-size:18px;" data-i18n="ad.title">더블 파이터 출격 준비 중</h3>
+      <h3 class="m-title" data-i18n="ad.title">더블 파이터 출격 준비 중</h3>
       <p class="m-sub" data-i18n="ad.sub">실제 앱인토스에서는 이 자리에 토스 리워드 광고가 재생돼요.</p>
       <div class="ad-count" id="adCount">3</div>
+    </div>
+  </div>
+
+  <!-- ── ⚙️ 설정 패널 (v1.1) — 시작 화면 ⚙️ / 플레이 중 ⏸ 일시정지에서 진입 ── -->
+  <div class="overlay hide" id="settingsModal">
+    <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-head">
+        <div class="settings-head-txt">
+          <span class="settings-kicker" data-i18n="settings.kicker">SYSTEM CONFIG</span>
+          <h2 class="m-title settings-title" id="settingsTitle" data-i18n="settings.title">설정</h2>
+        </div>
+        <div class="settings-head-right">
+          <span class="pause-flag" id="pauseFlag" hidden data-i18n="settings.paused">일시정지 중</span>
+          <button type="button" class="icon-btn settings-x" id="closeSettingsXBtn" aria-label="닫기" data-i18n-aria="settings.close">✕</button>
+        </div>
+      </div>
+
+      <div class="settings-scroll">
+        <section class="set-card">
+          <div class="set-card-title"><span class="set-ico" aria-hidden="true">🕹️</span><span data-i18n="settings.control">조종 · 스피드</span></div>
+
+          <div class="set-row">
+            <div class="set-row-label"><span data-i18n="settings.moveSpeed">기체 이동 스피드</span></div>
+            <div class="set-row-value" id="moveSpeedVal">1.0x</div>
+          </div>
+          <input type="range" class="neon-range" id="moveSpeedRange" min="0.5" max="2.0" step="0.1" value="1.0" data-i18n-aria="settings.moveSpeed">
+          <div class="range-scale" aria-hidden="true"><span>0.5x</span><span>1.0x</span><span>1.5x</span><span>2.0x</span></div>
+
+          <div class="set-divider"></div>
+
+          <div class="set-row">
+            <div class="set-row-label"><span data-i18n="settings.spaceMode">스페이스바 동작</span></div>
+          </div>
+          <div class="seg" id="spaceModeSeg" role="radiogroup" aria-label="스페이스바 동작" data-i18n-aria="settings.spaceMode">
+            <button type="button" class="seg-btn" data-space-mode="boost" role="radio" aria-checked="true" data-i18n="settings.modeBoost">부스트</button>
+            <button type="button" class="seg-btn" data-space-mode="toggle" role="radio" aria-checked="false" data-i18n="settings.modeToggle">속도 전환</button>
+            <button type="button" class="seg-btn" data-space-mode="special" role="radio" aria-checked="false" data-i18n="settings.modeSpecial">필살기</button>
+          </div>
+          <div class="set-hint" id="spaceModeHint"></div>
+
+          <div class="set-space-speed" id="spaceSpeedBlock">
+            <div class="set-row set-row--gap">
+              <div class="set-row-label"><span data-i18n="settings.spaceSpeed">스페이스바 스피드</span></div>
+              <div class="set-row-value set-row-value--gold" id="spaceSpeedVal">1.5x</div>
+            </div>
+            <div class="chip-row" id="spaceSpeedChips">
+              <button type="button" class="chip" data-space-speed="0.5">0.5x</button>
+              <button type="button" class="chip" data-space-speed="1.0">1.0x</button>
+              <button type="button" class="chip" data-space-speed="1.5">1.5x</button>
+              <button type="button" class="chip" data-space-speed="2.0">2.0x</button>
+            </div>
+            <input type="range" class="neon-range neon-range--gold" id="spaceSpeedRange" min="0.5" max="2.0" step="0.1" value="1.5" data-i18n-aria="settings.spaceSpeed">
+          </div>
+        </section>
+
+        <section class="set-card">
+          <div class="set-card-title"><span class="set-ico" aria-hidden="true">🔊</span><span data-i18n="settings.audio">사운드 · 진동</span></div>
+          <div class="toggle-row">
+            <span class="toggle-label"><span class="toggle-ico" aria-hidden="true">🎵</span><span data-i18n="settings.bgm">배경음악 (BGM)</span></span>
+            <button type="button" class="toggle" id="setBgmToggle" role="switch" aria-checked="true" aria-label="BGM" data-i18n-aria="settings.bgm"><span class="toggle-knob"></span></button>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label"><span class="toggle-ico" aria-hidden="true">💥</span><span data-i18n="settings.sfx">효과음 (SFX)</span></span>
+            <button type="button" class="toggle" id="setSfxToggle" role="switch" aria-checked="true" aria-label="SFX" data-i18n-aria="settings.sfx"><span class="toggle-knob"></span></button>
+          </div>
+          <div class="set-row set-row--gap">
+            <div class="set-row-label"><span data-i18n="settings.volume">전체 볼륨</span></div>
+            <div class="set-row-value" id="volumeVal">100%</div>
+          </div>
+          <input type="range" class="neon-range" id="volumeRange" min="0" max="100" step="5" value="100" data-i18n-aria="settings.volume">
+          <div class="toggle-row toggle-row--top">
+            <span class="toggle-label"><span class="toggle-ico" aria-hidden="true">📳</span><span data-i18n="settings.haptic">진동 (햅틱)</span></span>
+            <button type="button" class="toggle" id="setHapticToggle" role="switch" aria-checked="true" aria-label="Haptic" data-i18n-aria="settings.haptic"><span class="toggle-knob"></span></button>
+          </div>
+        </section>
+      </div>
+
+      <div class="settings-actions">
+        <button type="button" class="btn btn-glass" id="resetSettingsBtn" data-i18n="settings.reset">기본값 복원</button>
+        <button type="button" class="btn btn-primary" id="closeSettingsBtn" data-i18n="settings.done">완료</button>
+      </div>
     </div>
   </div>
 </div>
